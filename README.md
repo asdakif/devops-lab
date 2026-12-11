@@ -1,5 +1,7 @@
 # DevOps Task API
 
+CMPE48A GCP extension: [architecture, deployment, experiments and cleanup](docs/gcp-project.md). Local validation is recorded separately from cloud deployment; see [current evidence](evidence/README.md).
+
 DevOps pratiği yapmak için geliştirdiğim küçük bir görev takip API’si. Node.js ve PostgreSQL kullanıyor; görev oluşturma, listeleme, güncelleme ve silme işlemleri var. Bu proje üzerinde test, Docker, otomatik dağıtım ve izleme tarafını çalışıyorum.
 
 [Canlı API](https://task-api-production-f53c.up.railway.app) · [Sağlık kontrolü](https://task-api-production-f53c.up.railway.app/health/ready) · [GitHub Actions](https://github.com/asdakif/devops-lab/actions/workflows/ci.yml)

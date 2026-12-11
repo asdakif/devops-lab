@@ -1,0 +1,20 @@
+{
+  "environment": "local-kind-only",
+  "at": "2026-12-10T23:39:34.885768+00:00",
+  "checks": [
+    {
+      "check": "task-api restart preserves task",
+      "passed": true
+    },
+    {
+      "check": "local-db restart preserves task",
+      "passed": true
+    },
+    {
+      "check": "isolated pg_dump / pg_restore",
+      "passed": true,
+      "rows": 1,
+      "dump_bytes": 1970
+    }
+  ]
+}

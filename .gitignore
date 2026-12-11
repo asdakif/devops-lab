@@ -7,3 +7,15 @@ backups/
 coverage/
 *.log
 .DS_Store
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+.gcp-local/
+.venv*/
+__pycache__/
+*.pyc
+infra/gcp/function.zip
+evidence/raw/

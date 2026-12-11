@@ -1,0 +1,23 @@
+{
+  "host": "http://127.0.0.1:18080",
+  "context": "kind-cmpe48a-local",
+  "environment": "local",
+  "users": 100,
+  "spawn_rate": 20.0,
+  "seconds": 60,
+  "mode": "fixed",
+  "replicas": 1,
+  "wait_min": 1,
+  "wait_max": 2,
+  "repeat": 1,
+  "started_at": "2026-12-10T23:35:05.244605+00:00",
+  "client_os": "macOS-26.3.1-arm64-arm-64bit-Mach-O",
+  "client_architecture": "arm64",
+  "client_logical_cpus": 10,
+  "git_commit": "0cfcff84701c9fc516e76b489e89406c8d8c71c1",
+  "git_dirty": true,
+  "locust": "locust 2.46.7 from /Users/mehmetakifyildirim/Documents/ChatGPT/devops/.venv-gcp/lib/python3.15/site-packages/locust (Python 3.15.2)",
+  "measurement_note": "Local results are not GCP capacity evidence. Aggregate Locust stats include ramp-up and cleanup; history enables steady-window analysis.",
+  "locust_exit_code": 0,
+  "finished_at": "2026-12-10T23:36:07.716755+00:00"
+}

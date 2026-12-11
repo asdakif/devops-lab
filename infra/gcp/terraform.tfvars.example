@@ -1,0 +1,5 @@
+project_id = "YOUR_GCP_PROJECT_ID"
+admin_cidr = "YOUR_PUBLIC_IPV4/32"
+region = "us-central1"
+zone = "us-central1-a"
+prefix = "cmpe48a"

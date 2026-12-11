@@ -1,0 +1,4 @@
+*.pdf binary
+*.png binary
+# Preserve Locust's generated CSV bytes; CRLF is not trailing whitespace.
+evidence/**/*.csv -text whitespace=cr-at-eol

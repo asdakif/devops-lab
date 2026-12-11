@@ -7,3 +7,12 @@ coverage
 test
 docs
 .github
+infra
+functions
+experiments
+evidence
+.gcp-local
+.venv*
+**/.terraform
+**/*.tfstate*
+**/*.tfvars
