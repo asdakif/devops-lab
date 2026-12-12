@@ -1,8 +1,6 @@
 # CMPE48A: GCP Task API
 
-This extends the existing task application for the CMPE48A term project. The Railway deployment is independent. The GCP deployment and performance evidence must be verified separately; files and local tests alone are not proof of a running cloud system.
-
-Read the [implementation and local-validation report](cmpe48a-implementation-report.pdf) and [evidence status](../evidence/README.md). Cloud acceptance is pending operator authentication.
+The course deployment was tested on 12 December 2026 in us-central1-a. The [evidence index](../evidence/README.md) separates its results from the earlier local baseline. The existing Railway deployment runs independently.
 
 ## Architecture
 
@@ -84,7 +82,17 @@ The function step also disables the HTTP ingress frontend. It deploys the HTTP f
 
 ## Verification and evidence
 
-Required cloud acceptance checks, to be recorded after authentication/deployment:
+Run the following outside a benchmark window. The recovery test replaces the API pod and reboots the lab VM. It briefly interrupts database service. It checks that the boot ID changed and that the same completed test task survived. The script downloads its own pg_dump object into memory and restores it to a disposable local container without published ports.
+
+```bash
+python3 scripts/cloud-check.py demo
+python3 scripts/cloud-check.py summary
+python3 scripts/cloud-check.py recovery --restart-lab --via-kube
+```
+
+The recovery run uses kubectl exec on GKE while the public certificate is being issued. For a separate HTTPS recovery test omit --via-kube. The demo and summary always use HTTPS. The latter triggers the existing Scheduler job and checks a newly created private object against SQL counts. Use a quiet dataset for this check.
+
+Acceptance criteria
 
 1. All pods ready, certificate Active, external HTTPS smoke succeeds, invalid/no token gives 401.
 2. Create a task, restart the API Deployment, and read the same task. Separately reboot the database VM and verify recovery/data persistence.
@@ -94,30 +102,32 @@ Required cloud acceptance checks, to be recorded after authentication/deployment
 
 ## Performance experiment design
 
-Independent variables: users (start 10, then 50, 100, increase as needed), spawn rate, wait time, task mix, fixed replicas versus HPA. Keep all but the chosen variable constant in each comparison. Default task selection weights are list 3, read 1, complete 1; each user creates one synthetic task at start and deletes it at stop. Failed/stopped processes may leave synthetic tasks; clean only known test IDs.
+Each user creates a synthetic task, then lists up to 50 tasks, reads their own task or marks it complete with weights 3, 1 and 1. Users wait 1–2 seconds between actions and try to delete their own task on shutdown. If the client is interrupted, check for residual test records before repeating the experiment.
 
-Dependent variables: RPS, p50/p95 latency, failure percentage, API and database CPU/memory, HPA desired/current replicas, and laptop CPU. Compare at least three repeated cloud runs per key configuration. A 180-second run with a short ramp-up allows an initial warm-up and a stable observation interval; use CSV history rather than treating the aggregate p95 as a warm-up-excluded percentile.
+The study varied users and replica policy. A 10-second ramp gave 1, 10 and 30 new users/s. Two 60-second runs at 10 and 100 users preceded two 120-second runs at 300 users. Only the matched 300-user pair compares a single replica with HPA. For stronger inference, repeat the pair and alternate the order. A fifth run repeated the HPA test after increasing the server keep-alive timeout from 5 s to 620 s. Each distinct setting has one trial. The scripts use the final setting by default. The original server used its default five-second timeout. The revised server allows an explicit override. See [Google Cloud troubleshooting guidance](https://cloud.google.com/load-balancing/docs/https/troubleshooting-ext-https-lbs).
+
+Run from the repository root with an authorized lab deployment and Terraform state. The runner validates the endpoint and context, reads the API token from Secret Manager and changes the replica policy. Avoid concurrent experiments. It reapplies the HPA on normal exit and handled failures. After a forced stop check the Deployment and HPA manually.
 
 ```bash
 python3 -m venv .venv-gcp
-.venv-gcp/bin/pip install -r experiments/requirements.txt
-# Supply API_TOKEN securely via environment; never write it into scripts or reports.
-.venv-gcp/bin/python experiments/run.py --environment gcp --context YOUR_GKE_CONTEXT \
-  --gcp-project YOUR_PROJECT_ID --db-vm cmpe48a-postgres \
-  --host https://YOUR_HOST --users 100 --spawn-rate 20 --seconds 180 --mode fixed --repeat 1
-.venv-gcp/bin/python experiments/run.py --environment gcp --context YOUR_GKE_CONTEXT \
-  --gcp-project YOUR_PROJECT_ID --db-vm cmpe48a-postgres \
-  --host https://YOUR_HOST --users 100 --spawn-rate 20 --seconds 180 --mode hpa --repeat 1
-.venv-gcp/bin/python experiments/analyze.py evidence/gcp
+.venv-gcp/bin/python -m pip install -r experiments/requirements.txt
+# Reproduce the baseline only on a dedicated lab. Substitute the configured GKE context.
+kubectl --context YOUR_GKE_CONTEXT -n cmpe48a set env deployment/task-api HTTP_KEEP_ALIVE_MS=5000
+kubectl --context YOUR_GKE_CONTEXT -n cmpe48a rollout status deployment/task-api
+.venv-gcp/bin/python experiments/cloud.py --users 10 100 --seconds 60 --modes fixed
+.venv-gcp/bin/python experiments/cloud.py --users 300 --seconds 120 --modes fixed hpa
+# Restore the deployed timeout for the follow-up.
+kubectl --context YOUR_GKE_CONTEXT -n cmpe48a set env deployment/task-api HTTP_KEEP_ALIVE_MS=620000
+kubectl --context YOUR_GKE_CONTEXT -n cmpe48a rollout status deployment/task-api
+.venv-gcp/bin/python experiments/cloud.py --users 300 --seconds 120 --modes hpa
+.venv-gcp/bin/python experiments/cloud_results.py
 ```
 
-The runner rejects missing tokens and impossible ramp-up settings, records CLI parameters/platform/commit and resource samples, and preserves Locust nonzero exit status. The analyzer only reads real CSVs. `evidence/local` and `evidence/gcp` are intentionally separate. HPA may not improve a database-limited workload; interpret that outcome rather than assuming linear scaling. The local kind client/server share the laptop and are not an independent capacity experiment.
-
-For cloud runs, the runner samples the database VM through IAP roughly every 30 seconds (`vmstat`, `free`, container CPU/memory). Read the second `vmstat` row for the one-second interval; the first row is a since-boot average. Sampling failures are retained in the resource log and must be resolved before claiming a complete resource comparison. IAP sampling can delay the nominal five-second client/pod sampling interval; use recorded timestamps.
+The final command also works offline on the published CSVs and sanitized samples. It rebuilds results.json and cloud-results.png from all complete run directories. Use a clean checkout to reproduce the submitted figures. New trials receive UTC directories. The runner accepts `--ramp`, `--wait-min`, `--wait-max` and `--repeats`. Task weights are in experiments/locustfile.py.
 
 ## Cost and lifecycle
 
-The Phase 1 proposal used 22 November-22 December (720 hours), $177.56 before contingency, $213.07 including 20%, before credits. That was a plan, not proof that resources ran for that period. If deployment starts in December, the final report must use actual creation/deletion times and Billing exports. The project ceiling is $300; no provisioned resource should be treated as free. Check other projects sharing the trial account.
+The cluster and database VM were created around 14:00 UTC on 12 December 2026. Through 22 December at the same time the planning estimate is **$83.53** for 240 hours. The 720-hour comparison is **$214.58**. Both include $15 variable usage and 20% contingency before trial credits. See the [report](cmpe48a-final-report.pdf) for unit prices and assumptions. Monitor the actual billing account against the $300 trial ceiling. The planning date does not trigger automatic deletion.
 
 Use project budget alerts and daily billing review; alerts do not stop resources. Set finite log and object retention. Keep the deployment only as long as needed for evaluation/demo and the confirmed submission requirements. Cleanup must cover the function, Scheduler, ingress/load balancer, cluster/node, NAT, VM/disks, images and buckets. Preserve the report, video and sanitized evidence locally first. Deletion protection is on; `force_destroy=false` protects bucket objects. See `scripts/gcp-cleanup.py` for a scoped teardown flow; it requires an explicit project confirmation and an exported-data acknowledgment.
 
@@ -128,15 +138,8 @@ python3 scripts/gcp-cleanup.py --confirm-project YOUR_PROJECT_ID
 python3 scripts/gcp-cleanup.py --confirm-project YOUR_PROJECT_ID --data-exported --execute
 ```
 
-Cloud Functions can leave service-managed source buckets, build images and logs. Inspect these and Billing after teardown; do not delete a shared repository/bucket wholesale. The cleanup script has been syntax-checked but cannot be cloud-validated before deployment.
+Cloud Functions can leave service-managed source buckets, build images and logs. Inspect these and Billing after teardown; do not delete a shared repository/bucket wholesale. The preview was checked against the deployment. Destructive teardown has not been run.
 
-## Two-minute demo outline
+## Demonstration
 
-- 0:00-0:15: name, repository, architecture and actual environment.
-- 0:15-0:45: HTTPS readiness, create/list/complete one task.
-- 0:45-1:10: show GKE pods/HPA and PostgreSQL VM/private address.
-- 1:10-1:35: invoke the summary function and display the report object.
-- 1:35-1:55: measured Locust graph and one concrete finding/limitation.
-- 1:55-2:00: cost, cleanup date, repository.
-
-Record the working GCP environment, not a simulated UI. Do not expose bearer tokens, browser credentials or raw sensitive logs. A local-only rehearsal must be labeled local and is not the final demo.
+The [narrated replay](cmpe48a-demo.mp4) uses recorded HTTPS responses, infrastructure and recovery checks, the scheduled report and Locust measurements. Use the demo command above for a fresh HTTPS check. Save earlier evidence before rerunning verification because each named check replaces its JSON file.

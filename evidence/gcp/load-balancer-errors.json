@@ -1,0 +1,32 @@
+[
+  {
+    "httpRequest": {
+      "requestMethod": "GET",
+      "status": 502
+    },
+    "jsonPayload": {
+      "statusDetails": "failed_to_connect_to_backend"
+    },
+    "timestamp": "2026-12-12T14:22:10.908583Z"
+  },
+  {
+    "httpRequest": {
+      "requestMethod": "PATCH",
+      "status": 502
+    },
+    "jsonPayload": {
+      "statusDetails": "backend_connection_closed_before_data_sent_to_client"
+    },
+    "timestamp": "2026-12-12T14:21:55.297869Z"
+  },
+  {
+    "httpRequest": {
+      "requestMethod": "PATCH",
+      "status": 502
+    },
+    "jsonPayload": {
+      "statusDetails": "backend_connection_closed_before_data_sent_to_client"
+    },
+    "timestamp": "2026-12-12T14:20:25.185275Z"
+  }
+]

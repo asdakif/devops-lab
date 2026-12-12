@@ -28,4 +28,4 @@ jobs:
       - run: terraform fmt -check -recursive infra/gcp
       - run: terraform -chdir=infra/gcp init -backend=false
       - run: terraform -chdir=infra/gcp validate
-      - run: python3 -m py_compile scripts/gcp.py scripts/gcp-cleanup.py scripts/local-k8s.py scripts/verify-local-recovery.py experiments/*.py
+      - run: python3 -m py_compile scripts/gcp.py scripts/gcp-cleanup.py scripts/cloud-check.py scripts/local-k8s.py scripts/verify-local-recovery.py experiments/*.py

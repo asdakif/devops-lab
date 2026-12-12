@@ -35,6 +35,19 @@ def main():
     if a.environment=='gcp' and not (a.gcp_project and a.db_vm): p.error('GCP runs require --gcp-project and --db-vm for VM resource sampling')
     if not 1<=a.replicas<=3 or a.repeat<1: p.error('Use 1-3 replicas and a positive repeat number')
     if a.environment=='local' and not a.context.startswith('kind-'): p.error('Local run requires a kind context')
+    if a.environment=='gcp':
+        import urllib.parse
+        dest=urllib.parse.urlsplit(a.host)
+        if dest.scheme!='https' or not dest.hostname or dest.username or dest.password:
+            p.error('Use the HTTPS lab endpoint without embedded credentials')
+        sys.path.insert(0,str(ROOT/'scripts'))
+        from gcp import ensure_kube_plugin, outputs
+        ensure_kube_plugin()
+        config=outputs()
+        if (a.host!='https://'+config['hostname'] or a.gcp_project!=config['project'] or
+            a.context!=f"gke_{config['project']}_{config['zone']}_{config['cluster']}" or
+            a.zone!=config['zone'] or a.db_vm!=config['database_vm']):
+            p.error('Test endpoint and resources must match this Terraform deployment')
     kubectl=['kubectl','--context',a.context,'-n','cmpe48a']
     subprocess.run(kubectl+['delete','hpa','task-api','--ignore-not-found'],check=True)
     subprocess.run(kubectl+['scale','deployment/task-api',f'--replicas={a.replicas}'],check=True)

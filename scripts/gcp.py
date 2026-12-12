@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import secrets
 import subprocess
-import sys
+import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / '.gcp-local'
@@ -28,7 +28,16 @@ def cloud(config, *args, capture=False, data=None):
     return run(['gcloud', *args, '--project', config['project'], '--quiet'], capture=capture, data=data)
 def secret(config, name):
     return cloud(config, 'secrets', 'versions', 'access', 'latest', '--secret', config['prefix']+'-'+name, capture=True)
+def ensure_kube_plugin():
+    # Homebrew's gcloud shim may omit the SDK's component directory.
+    if not shutil.which('gke-gcloud-auth-plugin'):
+        sdk=run(['gcloud','info','--format=value(installation.sdk_root)'],capture=True)
+        os.environ['PATH']=str(Path(sdk)/'bin')+os.pathsep+os.environ['PATH']
+    if not shutil.which('gke-gcloud-auth-plugin'):
+        raise SystemExit('Install gke-gcloud-auth-plugin in the active Google Cloud SDK')
+
 def kube(config, *args, data=None, capture=False):
+    ensure_kube_plugin()
     ctx = f"gke_{config['project']}_{config['zone']}_{config['cluster']}"
     return run(['kubectl', '--context', ctx, *args], data=data, capture=capture)
 
@@ -54,8 +63,7 @@ def seed(config):
             cloud(config,'secrets','versions','add',sid,'--data-file=-',data=secrets.token_hex(32))
     print('Secret versions available; credential values were not printed.')
 
-def deploy_app(config):
-    cloud(config,'container','clusters','get-credentials',config['cluster'],'--zone',config['zone'])
+def publish_image(config):
     cloud(config,'auth','configure-docker',config['region']+'-docker.pkg.dev')
     import hashlib
     # Include uncommitted source changes in the image identity, not just HEAD.
@@ -66,6 +74,12 @@ def deploy_app(config):
     run(['docker','buildx','build','--platform','linux/amd64','--build-arg','APP_VERSION='+version,'--tag',image,'--push','.'])
     pinned=cloud(config,'artifacts','docker','images','describe',image,'--format=value(image_summary.fully_qualified_digest)',capture=True)
     if '@sha256:' not in pinned: raise RuntimeError('Image digest could not be verified')
+    return pinned
+
+def deploy_app(config):
+    ensure_kube_plugin()
+    cloud(config,'container','clusters','get-credentials',config['cluster'],'--zone',config['zone'])
+    pinned=publish_image(config)
     namespace={'apiVersion':'v1','kind':'Namespace','metadata':{'name':'cmpe48a'}}
     kube(config,'apply','-f','-',data=json.dumps(namespace))
     sec={'apiVersion':'v1','kind':'Secret','metadata':{'name':'task-api','namespace':'cmpe48a'},'type':'Opaque',
@@ -98,6 +112,9 @@ def deploy_function(config):
     with urllib.request.urlopen(base+'/health/ready',timeout=15) as r:
         if r.status!=200: raise RuntimeError('API HTTPS is not ready')
     kube(config,'-n','cmpe48a','annotate','ingress','task-api','kubernetes.io/ingress.allow-http=false','--overwrite')
+    publish_function(config,base)
+
+def publish_function(config,base):
     write_private(STATE/'function-env.json',json.dumps({'API_BASE_URL':base,'REPORT_BUCKET':config['bucket']}))
     name=config['prefix']+'-summary'
     cloud(config,'functions','deploy',name,'--gen2','--region',config['region'],'--runtime=nodejs24',

@@ -10,6 +10,7 @@ class TaskUser(HttpUser):
         token = os.environ.get('API_TOKEN')
         if not token:
             raise RuntimeError('API_TOKEN is required')
+        self.client.max_redirects = 0
         self.client.headers.update({'Authorization': 'Bearer ' + token})
         self.task_id = None
         with self.client.post('/tasks', json={'title': 'load-' + uuid.uuid4().hex}, catch_response=True) as response:
