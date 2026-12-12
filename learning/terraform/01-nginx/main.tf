@@ -32,6 +32,10 @@ resource "docker_container" "nginx" {
   networks_advanced {
     name = docker_network.lab.name
   }
+  volumes {
+    volume_name    = docker_volume.lab_data.name
+    container_path = "/lab-data"
+  }
 }
 variable "host_port" {
   type    = number

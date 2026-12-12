@@ -1,0 +1,31 @@
+name: GCP project validation
+on:
+  pull_request:
+  push:
+    branches: ['codex/cmpe48a-gcp']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  function:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: functions/task-summary
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm, cache-dependency-path: functions/task-summary/package-lock.json}
+      - run: npm ci
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: {terraform_version: '1.17.1'}
+      - run: terraform fmt -check -recursive infra/gcp
+      - run: terraform -chdir=infra/gcp init -backend=false
+      - run: terraform -chdir=infra/gcp validate
+      - run: python3 -m py_compile scripts/gcp.py scripts/gcp-cleanup.py scripts/cloud-check.py scripts/local-k8s.py scripts/verify-local-recovery.py experiments/*.py

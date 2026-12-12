@@ -1,0 +1,60 @@
+[
+  {
+    "time": "2026-12-12T14:16:47.731765+00:00",
+    "client_cpu_pct": 0.0,
+    "client_mem_pct": 76.8,
+    "keep_alive_ms": 5000,
+    "ready": 1,
+    "api_mcpu": 17.46,
+    "api_mib": 26.46,
+    "vm_busy_pct": 0,
+    "vm_used_mib": 517.4
+  },
+  {
+    "time": "2026-12-12T14:17:03.067237+00:00",
+    "client_cpu_pct": 59.2,
+    "client_mem_pct": 77.1,
+    "keep_alive_ms": 5000,
+    "ready": 1,
+    "api_mcpu": 14.76,
+    "api_mib": 26.96
+  },
+  {
+    "time": "2026-12-12T14:17:10.816400+00:00",
+    "client_cpu_pct": 48.6,
+    "client_mem_pct": 78.1,
+    "keep_alive_ms": 5000,
+    "ready": 1,
+    "api_mcpu": 14.76,
+    "api_mib": 26.96
+  },
+  {
+    "time": "2026-12-12T14:17:18.200692+00:00",
+    "client_cpu_pct": 53.8,
+    "client_mem_pct": 78.8,
+    "keep_alive_ms": 5000,
+    "ready": 1,
+    "api_mcpu": 14.76,
+    "api_mib": 26.96
+  },
+  {
+    "time": "2026-12-12T14:17:25.916356+00:00",
+    "client_cpu_pct": 46.4,
+    "client_mem_pct": 78.5,
+    "keep_alive_ms": 5000,
+    "ready": 1,
+    "api_mcpu": 14.76,
+    "api_mib": 26.96,
+    "vm_busy_pct": 0,
+    "vm_used_mib": 511.0
+  },
+  {
+    "time": "2026-12-12T14:17:41.338298+00:00",
+    "client_cpu_pct": 45.9,
+    "client_mem_pct": 77.8,
+    "keep_alive_ms": 5000,
+    "ready": 1,
+    "api_mcpu": 29.0,
+    "api_mib": 29.8
+  }
+]

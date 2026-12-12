@@ -1,0 +1,16 @@
+{
+  "environment": "local-kind-only",
+  "check": "summary logic against real API and database counts with three seeded tasks",
+  "passed": true,
+  "cloud_storage_verified": false,
+  "report": {
+    "schemaVersion": 1,
+    "startedAt": "2026-12-10T23:40:38.249Z",
+    "finishedAt": "2026-12-10T23:40:38.254Z",
+    "total": 3,
+    "completed": 1,
+    "pending": 2,
+    "pages": 1,
+    "consistency": "Best-effort paginated view; concurrent updates can change membership."
+  }
+}

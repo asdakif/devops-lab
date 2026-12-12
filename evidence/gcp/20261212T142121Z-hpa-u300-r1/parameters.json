@@ -1,0 +1,15 @@
+{
+  "environment": "gcp",
+  "started_at": "2026-12-12T14:21:21.736214+00:00",
+  "finished_at": "2026-12-12T14:23:34.183754+00:00",
+  "mode": "hpa",
+  "users": 300,
+  "spawn_rate": 30.0,
+  "repeat": 1,
+  "seconds": 120,
+  "wait_min": 1.0,
+  "wait_max": 2.0,
+  "replicas": 1,
+  "client_architecture": "arm64",
+  "locust_exit_code": 1
+}

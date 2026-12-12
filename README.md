@@ -1,5 +1,13 @@
 # DevOps Task API
 
+## CMPE 48A · Google Cloud
+
+[HTTPS readiness](https://136-68-103-131.sslip.io/health/ready) · [Final report](docs/cmpe48a-final-report.pdf) · [Demo video](docs/cmpe48a-demo.mp4) · [Measurements](evidence/README.md)
+
+The [earlier report](docs/cmpe48a-implementation-report.pdf) covers local validation on 11 December only. The course deployment uses GKE, a private PostgreSQL VM and a scheduled Cloud Function. Start with the [setup, deployment, experiment and cleanup guide](docs/gcp-project.md). The public readiness check works during the evaluation window. Task operations require a bearer token. Use your own deployment for testing.
+
+## Original application · Railway
+
 DevOps pratiği yapmak için geliştirdiğim küçük bir görev takip API’si. Node.js ve PostgreSQL kullanıyor; görev oluşturma, listeleme, güncelleme ve silme işlemleri var. Bu proje üzerinde test, Docker, otomatik dağıtım ve izleme tarafını çalışıyorum.
 
 [Canlı API](https://task-api-production-f53c.up.railway.app) · [Sağlık kontrolü](https://task-api-production-f53c.up.railway.app/health/ready) · [GitHub Actions](https://github.com/asdakif/devops-lab/actions/workflows/ci.yml)

@@ -1,0 +1,55 @@
+{
+  "started": "2026-12-12T14:16:22.862417+00:00",
+  "environment": "gcp",
+  "endpoint": "https://136-68-103-131.sslip.io",
+  "events": [
+    {
+      "utc": "2026-12-12T14:16:23.186975+00:00",
+      "event": "GET /health/ready",
+      "status_code": 200,
+      "status": "ready",
+      "version": "2beea75ea22115ce"
+    },
+    {
+      "utc": "2026-12-12T14:16:23.509259+00:00",
+      "event": "GET /tasks",
+      "status_code": 401
+    },
+    {
+      "utc": "2026-12-12T14:16:23.832171+00:00",
+      "event": "POST /tasks",
+      "status_code": 201,
+      "completed": false,
+      "id": "f1ec97d3-ef11-419c-8ee5-32ae9a172c1c"
+    },
+    {
+      "utc": "2026-12-12T14:16:24.190425+00:00",
+      "event": "PATCH /tasks/f1ec97d3-ef11-419c-8ee5-32ae9a172c1c",
+      "status_code": 200,
+      "completed": true,
+      "id": "f1ec97d3-ef11-419c-8ee5-32ae9a172c1c"
+    },
+    {
+      "utc": "2026-12-12T14:16:34.831703+00:00",
+      "event": "Cloud Scheduler invocation requested"
+    },
+    {
+      "utc": "2026-12-12T14:16:40.482435+00:00",
+      "event": "Private report matches PostgreSQL",
+      "object": "tasks-2026-12-12T14-16-34-681Z-a43c98bf-816d-4309-a70e-60978f758e00.json",
+      "total": 1,
+      "completed": 1,
+      "pending": 0
+    },
+    {
+      "utc": "2026-12-12T14:16:41.153062+00:00",
+      "event": "DELETE /tasks/f1ec97d3-ef11-419c-8ee5-32ae9a172c1c",
+      "status_code": 204
+    },
+    {
+      "utc": "2026-12-12T14:16:41.154221+00:00",
+      "event": "Check passed",
+      "check": "summary"
+    }
+  ]
+}
