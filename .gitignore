@@ -7,3 +7,20 @@ backups/
 coverage/
 *.log
 .DS_Store
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+.gcp-local/
+.venv*/
+__pycache__/
+*.pyc
+infra/gcp/function.zip
+evidence/raw/
+# Keep raw SSH, pod details and test client logs outside published evidence.
+evidence/gcp/*/resources.jsonl
+evidence/gcp/*/metadata.json
+evidence/gcp/*/locust_exceptions.csv
+evidence/gcp/*/locust_failures.csv

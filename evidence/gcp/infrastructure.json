@@ -1,0 +1,36 @@
+{
+  "region": "us-central1",
+  "cluster": {
+    "name": "cmpe48a",
+    "currentMasterVersion": "1.36.4-gke.2377003",
+    "currentNodeCount": 1,
+    "status": "RUNNING",
+    "createTime": "2026-12-12T13:59:49+00:00"
+  },
+  "node_type": "e2-standard-2",
+  "vm": {
+    "name": "cmpe48a-postgres",
+    "type": "e2-small",
+    "external_ip": false,
+    "disks_gb": [
+      10,
+      20
+    ],
+    "created": "2026-12-12T05:59:50.189-08:00",
+    "state": "RUNNING"
+  },
+  "function": {
+    "state": "ACTIVE",
+    "runtime": "nodejs24",
+    "environment": "GEN_2",
+    "entry": "taskSummary"
+  },
+  "scheduler": {
+    "schedule": "0 9 * * *",
+    "timeZone": "Europe/Istanbul",
+    "state": "ENABLED"
+  },
+  "image_digest": "sha256:1b336b1aff21f3d9c6f94d29369ea88f144e0a36be226e2e3bf6829de686cf17",
+  "baseline_image_digest": "sha256:f4eb602585379133409d2c7772f5cc1d4c7c041099867b03ba28e50c9dfbbec5",
+  "updated_version": "c310230239c6d48f"
+}

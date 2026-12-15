@@ -1,0 +1,55 @@
+#!/bin/bash
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y docker.io python3 ca-certificates
+systemctl enable --now docker
+disk=/dev/disk/by-id/google-pgdata
+for attempt in $(seq 1 60); do [ -b "$disk" ] && break; sleep 2; done
+if ! blkid "$disk" >/dev/null 2>&1; then mkfs.ext4 -F "$disk"; fi
+install -d -m 700 /srv/postgres /etc/task-api
+uuid=$(blkid -s UUID -o value "$disk")
+if ! grep -q "UUID=$uuid " /etc/fstab; then echo "UUID=$uuid /srv/postgres ext4 defaults,nofail 0 2" >> /etc/fstab; fi
+mountpoint -q /srv/postgres || mount /srv/postgres
+python3 - <<'PY'
+import base64,json,os,time,urllib.request
+def token():
+    r=urllib.request.Request('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token',headers={'Metadata-Flavor':'Google'})
+    return json.load(urllib.request.urlopen(r,timeout=10))['access_token']
+for attempt in range(120):
+    try:
+        url='https://secretmanager.googleapis.com/v1/projects/${project_id}/secrets/${secret_id}/versions/latest:access'
+        r=urllib.request.Request(url,headers={'Authorization':'Bearer '+token()})
+        password=base64.b64decode(json.load(urllib.request.urlopen(r,timeout=15))['payload']['data']).decode()
+        if not password.isalnum() or len(password)<32: raise ValueError('Invalid generated DB credential format')
+        fd=os.open('/etc/task-api/postgres.env',os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
+        with os.fdopen(fd,'w') as f: f.write('POSTGRES_USER=devops\nPOSTGRES_DB=devops\nPOSTGRES_PASSWORD='+password+'\n')
+        break
+    except Exception:
+        if attempt==119: raise RuntimeError('Database secret unavailable') from None
+        time.sleep(10)
+PY
+docker pull postgres:17-alpine
+if ! docker inspect task-postgres >/dev/null 2>&1; then
+  docker run -d --name task-postgres --restart unless-stopped --memory 1400m \
+    --env-file /etc/task-api/postgres.env -p 5432:5432 \
+    -v /srv/postgres/data:/var/lib/postgresql/data \
+    --log-opt max-size=10m --log-opt max-file=3 postgres:17-alpine \
+    -c shared_buffers=128MB -c max_connections=80
+else docker start task-postgres; fi
+cat > /usr/local/sbin/task-api-backup.py <<'PY'
+#!/usr/bin/python3
+import datetime,json,subprocess,urllib.request,urllib.parse
+name='backups/tasks-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')+'.dump'
+dump=subprocess.check_output(['docker','exec','task-postgres','pg_dump','-U','devops','-d','devops','-Fc'])
+r=urllib.request.Request('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token',headers={'Metadata-Flavor':'Google'})
+token=json.load(urllib.request.urlopen(r,timeout=10))['access_token']
+url='https://storage.googleapis.com/upload/storage/v1/b/${bucket}/o?uploadType=media&ifGenerationMatch=0&name='+urllib.parse.quote(name,safe='')
+r=urllib.request.Request(url,data=dump,method='POST',headers={'Authorization':'Bearer '+token,'Content-Type':'application/octet-stream'})
+with urllib.request.urlopen(r,timeout=120) as response: assert response.status==200
+print(json.dumps({'backup':name,'bytes':len(dump)}))
+PY
+chmod 700 /usr/local/sbin/task-api-backup.py
+cat > /etc/cron.d/task-api-backup <<'CRON'
+17 2 * * * root /usr/local/sbin/task-api-backup.py >> /var/log/task-api-backup.log 2>&1
+CRON

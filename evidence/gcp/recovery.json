@@ -1,0 +1,72 @@
+{
+  "started": "2026-12-12T14:11:47.876160+00:00",
+  "environment": "gcp",
+  "endpoint": "GKE exec / pod loopback",
+  "events": [
+    {
+      "utc": "2026-12-12T14:11:51.110968+00:00",
+      "event": "GET /health/ready",
+      "status_code": 200,
+      "version": "2beea75ea22115ce"
+    },
+    {
+      "utc": "2026-12-12T14:11:53.445325+00:00",
+      "event": "GET /tasks",
+      "status_code": 401
+    },
+    {
+      "utc": "2026-12-12T14:11:55.822617+00:00",
+      "event": "POST /tasks",
+      "status_code": 201,
+      "id": "271b49a4-f01d-4763-a922-45a1f8b90883",
+      "completed": false
+    },
+    {
+      "utc": "2026-12-12T14:11:58.223648+00:00",
+      "event": "PATCH /tasks/271b49a4-f01d-4763-a922-45a1f8b90883",
+      "status_code": 200,
+      "id": "271b49a4-f01d-4763-a922-45a1f8b90883",
+      "completed": true
+    },
+    {
+      "utc": "2026-12-12T14:12:11.681170+00:00",
+      "event": "GET /tasks/271b49a4-f01d-4763-a922-45a1f8b90883",
+      "status_code": 200,
+      "id": "271b49a4-f01d-4763-a922-45a1f8b90883",
+      "completed": true
+    },
+    {
+      "utc": "2026-12-12T14:12:11.681815+00:00",
+      "event": "API replacement retained task"
+    },
+    {
+      "utc": "2026-12-12T14:13:54.378294+00:00",
+      "event": "GET /tasks/271b49a4-f01d-4763-a922-45a1f8b90883",
+      "status_code": 200,
+      "id": "271b49a4-f01d-4763-a922-45a1f8b90883",
+      "completed": true
+    },
+    {
+      "utc": "2026-12-12T14:13:54.379622+00:00",
+      "event": "VM reboot retained task",
+      "boot_id_changed": true
+    },
+    {
+      "utc": "2026-12-12T14:14:14.901510+00:00",
+      "event": "Cloud Storage backup restored in isolated PostgreSQL",
+      "rows": 1,
+      "bytes": 1983,
+      "object": "backups/tasks-20261212T141400094699Z.dump"
+    },
+    {
+      "utc": "2026-12-12T14:14:19.969801+00:00",
+      "event": "DELETE /tasks/271b49a4-f01d-4763-a922-45a1f8b90883",
+      "status_code": 204
+    },
+    {
+      "utc": "2026-12-12T14:14:19.970778+00:00",
+      "event": "Check passed",
+      "check": "recovery"
+    }
+  ]
+}

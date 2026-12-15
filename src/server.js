@@ -6,7 +6,12 @@ try {
   const app = createApp({ store, token: process.env.API_TOKEN, version: process.env.RAILWAY_GIT_COMMIT_SHA ?? process.env.APP_VERSION ?? 'dev' });
   await store.migrate();
   const port = Number(process.env.PORT ?? 3000);
+  const keepAliveMs = Number(process.env.HTTP_KEEP_ALIVE_MS ?? 5000);
+  if (!Number.isSafeInteger(keepAliveMs) || keepAliveMs < 1 || keepAliveMs > 2147483647) {
+    throw new Error('Invalid HTTP_KEEP_ALIVE_MS');
+  }
   const server = app.listen(port, '0.0.0.0', () => console.log(JSON.stringify({ level: 'info', event: 'started', port })));
+  server.keepAliveTimeout = keepAliveMs;
   let stopping = false;
   async function shutdown(signal) {
     if (stopping) return;
